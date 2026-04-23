@@ -11,6 +11,7 @@ public class RecordMeasurementCommand implements Command<Measurement> {
     private final RecordMeasurementRequest request;
     private final ObjectMapper objectMapper;
     private final MeasurementOperation operation;
+    private Long observationId;
 
     public RecordMeasurementCommand(
             RecordMeasurementRequest request,
@@ -24,7 +25,9 @@ public class RecordMeasurementCommand implements Command<Measurement> {
 
     @Override
     public Measurement execute() {
-        return operation.record();
+        Measurement measurement = operation.record();
+        this.observationId = measurement.getId();
+        return measurement;
     }
 
     @Override
@@ -35,10 +38,13 @@ public class RecordMeasurementCommand implements Command<Measurement> {
     @Override
     public String getPayload() {
         try {
-            return objectMapper.writeValueAsString(request);
+            return objectMapper.writeValueAsString(new Payload(request, observationId));
         } catch (JsonProcessingException exception) {
             throw new BadRequestException("Unable to serialize record measurement payload");
         }
+    }
+
+    public record Payload(RecordMeasurementRequest request, Long observationId) {
     }
 
     @FunctionalInterface

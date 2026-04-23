@@ -7,6 +7,7 @@ public record CommandLogResponse(
         String commandType,
         String payload,
         LocalDateTime executedAt,
-        String userName
+        String userName,
+        boolean undone
 ) {
 }

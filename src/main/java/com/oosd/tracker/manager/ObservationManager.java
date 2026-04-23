@@ -16,6 +16,7 @@ import com.oosd.tracker.domain.model.AuditEventType;
 import com.oosd.tracker.domain.model.CategoryObservation;
 import com.oosd.tracker.domain.model.Measurement;
 import com.oosd.tracker.domain.model.Observation;
+import com.oosd.tracker.domain.model.ObservationSource;
 import com.oosd.tracker.domain.model.ObservationStatus;
 import com.oosd.tracker.dto.RecordCategoryObservationRequest;
 import com.oosd.tracker.dto.RecordMeasurementRequest;
@@ -79,7 +80,10 @@ public class ObservationManager {
                             request.applicabilityTime(),
                             request.protocolId(),
                             now,
-                            null
+                            null,
+                            false,
+                            null,
+                            ObservationSource.MANUAL
                     );
                     ObservationRequest processed = observationProcessor.process(observationRequest);
                     Measurement saved = (Measurement) observationResourceAccess.findById(processed.savedObservationId())
@@ -108,7 +112,10 @@ public class ObservationManager {
                             request.applicabilityTime(),
                             request.protocolId(),
                             now,
-                            null
+                            null,
+                            false,
+                            null,
+                            ObservationSource.MANUAL
                     );
                     ObservationRequest processed = observationProcessor.process(observationRequest);
                     CategoryObservation saved = (CategoryObservation) observationResourceAccess.findById(processed.savedObservationId())

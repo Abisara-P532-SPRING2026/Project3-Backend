@@ -48,6 +48,12 @@ public abstract class Observation {
     @Column(nullable = false)
     private ObservationSource source = ObservationSource.MANUAL;
 
+    @Column(nullable = true)
+    private Boolean anomalyFlag;
+
+    @Column(nullable = true)
+    private String actingUser;
+
     @Lob
     private String rejectionReason;
 
@@ -105,6 +111,22 @@ public abstract class Observation {
 
     public void setSource(ObservationSource source) {
         this.source = source;
+    }
+
+    public Boolean getAnomalyFlag() {
+        return anomalyFlag;
+    }
+
+    public void setAnomalyFlag(Boolean anomalyFlag) {
+        this.anomalyFlag = anomalyFlag;
+    }
+
+    public String getActingUser() {
+        return actingUser;
+    }
+
+    public void setActingUser(String actingUser) {
+        this.actingUser = actingUser;
     }
 
     public String getRejectionReason() {

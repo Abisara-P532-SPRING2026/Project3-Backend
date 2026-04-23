@@ -12,14 +12,20 @@ import org.springframework.context.annotation.Configuration;
 
 import com.oosd.tracker.domain.model.AccuracyRating;
 import com.oosd.tracker.domain.model.AssociativeFunction;
+import com.oosd.tracker.domain.model.AssociativeFunctionWeight;
 import com.oosd.tracker.domain.model.MeasurementKind;
 import com.oosd.tracker.domain.model.Phenomenon;
 import com.oosd.tracker.domain.model.PhenomenonType;
 import com.oosd.tracker.domain.model.Protocol;
+import com.oosd.tracker.domain.model.StrategyType;
+import com.oosd.tracker.domain.model.TrackerUser;
+import com.oosd.tracker.domain.model.UserRole;
 import com.oosd.tracker.resource.AssociativeFunctionResourceAccess;
+import com.oosd.tracker.resource.AssociativeFunctionWeightResourceAccess;
 import com.oosd.tracker.resource.PhenomenonResourceAccess;
 import com.oosd.tracker.resource.PhenomenonTypeResourceAccess;
 import com.oosd.tracker.resource.ProtocolResourceAccess;
+import com.oosd.tracker.resource.TrackerUserResourceAccess;
 
 @Configuration
 public class DataSeeder {
@@ -31,12 +37,20 @@ public class DataSeeder {
             PhenomenonTypeResourceAccess phenomenonTypeRepository,
             PhenomenonResourceAccess phenomenonRepository,
             AssociativeFunctionResourceAccess associativeFunctionRepository,
-            ProtocolResourceAccess protocolRepository
+            ProtocolResourceAccess protocolRepository,
+            AssociativeFunctionWeightResourceAccess associativeFunctionWeightResourceAccess,
+            TrackerUserResourceAccess trackerUserResourceAccess
     ) {
         return args -> {
             seedPhenomenonTypes(phenomenonTypeRepository, phenomenonRepository);
             seedProtocols(protocolRepository);
-            seedStarterRuleIfMissing(phenomenonTypeRepository, phenomenonRepository, associativeFunctionRepository);
+            seedUsers(trackerUserResourceAccess);
+            seedStarterRuleIfMissing(
+                    phenomenonTypeRepository,
+                    phenomenonRepository,
+                    associativeFunctionRepository,
+                    associativeFunctionWeightResourceAccess
+            );
         };
     }
 
@@ -76,12 +90,9 @@ public class DataSeeder {
     private void seedStarterRuleIfMissing(
             PhenomenonTypeResourceAccess phenomenonTypeRepository,
             PhenomenonResourceAccess phenomenonRepository,
-            AssociativeFunctionResourceAccess associativeFunctionRepository
+            AssociativeFunctionResourceAccess associativeFunctionRepository,
+            AssociativeFunctionWeightResourceAccess associativeFunctionWeightResourceAccess
     ) {
-        if (associativeFunctionRepository.findByName(RULE_NAME).isPresent()) {
-            return;
-        }
-
         Phenomenon poor = findOrCreatePhenomenon(
                 phenomenonTypeRepository,
                 phenomenonRepository,
@@ -101,14 +112,51 @@ public class DataSeeder {
                 "High Risk"
         );
 
-        AssociativeFunction rule = new AssociativeFunction();
-        rule.setName(RULE_NAME);
-        rule.setActive(true);
-        rule.setArgumentConcepts(new LinkedHashSet<>());
-        rule.getArgumentConcepts().add(poor);
-        rule.getArgumentConcepts().add(fever);
-        rule.setProductConcept(highRisk);
-        associativeFunctionRepository.save(rule);
+        AssociativeFunction rule = associativeFunctionRepository.findByName(RULE_NAME).orElseGet(() -> {
+            AssociativeFunction created = new AssociativeFunction();
+            created.setName(RULE_NAME);
+            created.setActive(true);
+            created.setStrategyType(StrategyType.CONJUNCTIVE);
+            created.setThreshold(1.0);
+            created.setArgumentConcepts(new LinkedHashSet<>());
+            created.getArgumentConcepts().add(poor);
+            created.getArgumentConcepts().add(fever);
+            created.setProductConcept(highRisk);
+            return associativeFunctionRepository.save(created);
+        });
+        ensureWeight(associativeFunctionWeightResourceAccess, rule, poor, 1.0);
+        ensureWeight(associativeFunctionWeightResourceAccess, rule, fever, 1.0);
+    }
+
+    private void ensureWeight(
+            AssociativeFunctionWeightResourceAccess weightResourceAccess,
+            AssociativeFunction rule,
+            Phenomenon concept,
+            double weightValue
+    ) {
+        if (weightResourceAccess.findByAssociativeFunctionIdAndArgumentConceptId(rule.getId(), concept.getId()).isPresent()) {
+            return;
+        }
+        AssociativeFunctionWeight weight = new AssociativeFunctionWeight();
+        weight.setAssociativeFunction(rule);
+        weight.setArgumentConcept(concept);
+        weight.setWeight(weightValue);
+        weightResourceAccess.save(weight);
+    }
+
+    private void seedUsers(TrackerUserResourceAccess trackerUserResourceAccess) {
+        ensureUser(trackerUserResourceAccess, "alice.clinician", UserRole.CLINICIAN);
+        ensureUser(trackerUserResourceAccess, "bob.admin", UserRole.ADMIN);
+    }
+
+    private void ensureUser(TrackerUserResourceAccess trackerUserResourceAccess, String username, UserRole role) {
+        if (trackerUserResourceAccess.findByUsername(username).isPresent()) {
+            return;
+        }
+        TrackerUser user = new TrackerUser();
+        user.setUsername(username);
+        user.setRole(role);
+        trackerUserResourceAccess.save(user);
     }
 
     private Phenomenon findOrCreatePhenomenon(

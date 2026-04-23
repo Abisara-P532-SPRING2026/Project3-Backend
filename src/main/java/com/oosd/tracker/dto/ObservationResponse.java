@@ -3,6 +3,7 @@ package com.oosd.tracker.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.oosd.tracker.domain.model.ObservationSource;
 import com.oosd.tracker.domain.model.ObservationStatus;
 import com.oosd.tracker.domain.model.Presence;
 
@@ -18,6 +19,9 @@ public record ObservationResponse(
         LocalDateTime applicabilityTime,
         String protocol,
         ObservationStatus status,
-        String rejectionReason
+        String rejectionReason,
+        ObservationSource source,
+        Boolean anomaly,
+        String actingUser
 ) {
 }

@@ -1,5 +1,9 @@
 /Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/command/CommandObjectsTest.java
+/Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/command/CommandUndoTest.java
 /Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/engine/DiagnosisEngineTest.java
 /Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/factory/ObservationFactoryTest.java
 /Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/listener/ListenerTest.java
+/Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/listener/PropagationListenerTest.java
+/Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/processor/ObservationDecoratorsTest.java
 /Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/strategy/SimpleConjunctiveStrategyTest.java
+/Users/abiramisaravanan/Documents/OOSD/Project3_Week2/Project3-Backend/src/test/java/com/oosd/tracker/strategy/WeightedScoringStrategyTest.java
