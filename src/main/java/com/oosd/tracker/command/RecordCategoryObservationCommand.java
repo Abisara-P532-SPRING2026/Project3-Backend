@@ -11,6 +11,7 @@ public class RecordCategoryObservationCommand implements Command<CategoryObserva
     private final RecordCategoryObservationRequest request;
     private final ObjectMapper objectMapper;
     private final CategoryObservationOperation operation;
+    private Long observationId;
 
     public RecordCategoryObservationCommand(
             RecordCategoryObservationRequest request,
@@ -24,7 +25,9 @@ public class RecordCategoryObservationCommand implements Command<CategoryObserva
 
     @Override
     public CategoryObservation execute() {
-        return operation.record();
+        CategoryObservation observation = operation.record();
+        this.observationId = observation.getId();
+        return observation;
     }
 
     @Override
@@ -35,10 +38,13 @@ public class RecordCategoryObservationCommand implements Command<CategoryObserva
     @Override
     public String getPayload() {
         try {
-            return objectMapper.writeValueAsString(request);
+            return objectMapper.writeValueAsString(new Payload(request, observationId));
         } catch (JsonProcessingException exception) {
             throw new BadRequestException("Unable to serialize record category observation payload");
         }
+    }
+
+    public record Payload(RecordCategoryObservationRequest request, Long observationId) {
     }
 
     @FunctionalInterface

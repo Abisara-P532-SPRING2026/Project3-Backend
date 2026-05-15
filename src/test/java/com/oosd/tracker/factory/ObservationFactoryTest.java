@@ -58,11 +58,11 @@ class ObservationFactoryTest {
     }
 
     @Test
-    void createMeasurement_invalidUnit_throwsBadRequest() {
+    void createMeasurement_invalidUnit_isAcceptedByFactoryForDecoratorPipeline() {
         PhenomenonType type = quantitativeType(Set.of("mmHg"));
 
-        assertThrows(ValidationException.class, () ->
-                observationFactory.createMeasurement(patient, type, BigDecimal.ONE, "C", null, now, now));
+        Measurement measurement = observationFactory.createMeasurement(patient, type, BigDecimal.ONE, "C", null, now, now);
+        assertEquals("C", measurement.getUnit());
     }
 
     @Test

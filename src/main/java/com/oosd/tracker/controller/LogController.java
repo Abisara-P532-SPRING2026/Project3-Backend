@@ -3,6 +3,8 @@ package com.oosd.tracker.controller;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,9 +30,23 @@ public class LogController {
                         entry.getCommandType(),
                         entry.getPayload(),
                         entry.getExecutedAt(),
-                        entry.getUserName()
+                        entry.getUserName(),
+                        entry.isUndone()
                 ))
                 .toList();
+    }
+
+    @PostMapping("/command-log/{id}/undo")
+    public CommandLogResponse undo(@PathVariable Long id) {
+        var entry = logManager.undoCommand(id);
+        return new CommandLogResponse(
+                entry.getId(),
+                entry.getCommandType(),
+                entry.getPayload(),
+                entry.getExecutedAt(),
+                entry.getUserName(),
+                entry.isUndone()
+        );
     }
 
     @GetMapping("/audit-log")

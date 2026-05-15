@@ -3,6 +3,7 @@ package com.oosd.tracker.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import com.oosd.tracker.domain.model.ObservationStatus;
 import com.oosd.tracker.domain.model.Phenomenon;
 import com.oosd.tracker.domain.model.PhenomenonType;
 import com.oosd.tracker.domain.model.Presence;
+import com.oosd.tracker.domain.model.StrategyType;
 import com.oosd.tracker.strategy.SimpleConjunctiveStrategy;
 
 @ExtendWith(MockitoExtension.class)
@@ -22,12 +24,16 @@ class DiagnosisEngineTest {
 
     @Test
     void infer_ruleSatisfiedAndProductMissing_returnsInference() {
-        DiagnosisEngine engine = new DiagnosisEngine(new SimpleConjunctiveStrategy(), new DefaultInferenceObservationPreprocessor());
+        DiagnosisEngine engine = new DiagnosisEngine(
+                Map.of(StrategyType.CONJUNCTIVE, new SimpleConjunctiveStrategy()),
+                new DefaultInferenceObservationPreprocessor()
+        );
         Phenomenon poor = phenomenon(1L, "Poor");
         Phenomenon fever = phenomenon(2L, "Fever");
         Phenomenon highRisk = phenomenon(3L, "High Risk");
         AssociativeFunction rule = new AssociativeFunction();
         rule.setActive(true);
+        rule.setStrategyType(StrategyType.CONJUNCTIVE);
         rule.setArgumentConcepts(Set.of(poor, fever));
         rule.setProductConcept(highRisk);
 
@@ -42,12 +48,16 @@ class DiagnosisEngineTest {
 
     @Test
     void infer_productAlreadyPresent_returnsNoInference() {
-        DiagnosisEngine engine = new DiagnosisEngine(new SimpleConjunctiveStrategy(), new DefaultInferenceObservationPreprocessor());
+        DiagnosisEngine engine = new DiagnosisEngine(
+                Map.of(StrategyType.CONJUNCTIVE, new SimpleConjunctiveStrategy()),
+                new DefaultInferenceObservationPreprocessor()
+        );
         Phenomenon poor = phenomenon(1L, "Poor");
         Phenomenon fever = phenomenon(2L, "Fever");
         Phenomenon highRisk = phenomenon(3L, "High Risk");
         AssociativeFunction rule = new AssociativeFunction();
         rule.setActive(true);
+        rule.setStrategyType(StrategyType.CONJUNCTIVE);
         rule.setArgumentConcepts(Set.of(poor, fever));
         rule.setProductConcept(highRisk);
 

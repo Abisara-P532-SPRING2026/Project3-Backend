@@ -27,4 +27,8 @@ public class LogManager {
     public List<AuditLogEntry> getAuditLog() {
         return auditLogRepository.findAllByOrderByTimestampDescIdDesc();
     }
+
+    public CommandLogEntry undoCommand(Long id) {
+        return commandLogService.undo(id);
+    }
 }

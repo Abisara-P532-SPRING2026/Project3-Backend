@@ -19,10 +19,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.oosd.tracker.domain.model.CommandLogEntry;
 import com.oosd.tracker.domain.model.Measurement;
 import com.oosd.tracker.domain.model.Patient;
+import com.oosd.tracker.domain.model.TrackerUser;
 import com.oosd.tracker.dto.CreatePatientRequest;
 import com.oosd.tracker.dto.RecordMeasurementRequest;
 import com.oosd.tracker.resource.CommandLogResourceAccess;
 import com.oosd.tracker.resource.PatientResourceAccess;
+import com.oosd.tracker.service.CommandUndoService;
+import com.oosd.tracker.service.UserContextService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @ExtendWith(MockitoExtension.class)
 class CommandObjectsTest {
@@ -32,6 +37,15 @@ class CommandObjectsTest {
 
     @Mock
     private CommandLogResourceAccess commandLogResourceAccess;
+
+    @Mock
+    private UserContextService userContextService;
+
+    @Mock
+    private HttpServletRequest httpServletRequest;
+
+    @Mock
+    private CommandUndoService commandUndoService;
 
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
@@ -62,7 +76,18 @@ class CommandObjectsTest {
     @Test
     void commandLogService_execute_recordsCommandLogEntry() {
         Clock clock = Clock.fixed(Instant.parse("2026-04-12T10:15:30Z"), ZoneOffset.UTC);
-        CommandLogService service = new CommandLogService(commandLogResourceAccess, clock);
+        CommandLogService service = new CommandLogService(
+                commandLogResourceAccess,
+                clock,
+                userContextService,
+                httpServletRequest,
+                objectMapper,
+                commandUndoService
+        );
+        TrackerUser user = new TrackerUser();
+        user.setId(1L);
+        user.setUsername("staff");
+        when(userContextService.getCurrentUser(httpServletRequest)).thenReturn(user);
         Command<String> command = new Command<>() {
             @Override
             public String execute() {

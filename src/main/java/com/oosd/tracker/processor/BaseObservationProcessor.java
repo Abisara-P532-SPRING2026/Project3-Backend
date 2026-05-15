@@ -59,6 +59,9 @@ public class BaseObservationProcessor implements ObservationProcessor {
                     request.recordingTime(),
                     request.applicabilityTime() != null ? request.applicabilityTime() : request.recordingTime()
             );
+            measurement.setAnomalyFlag(request.anomaly());
+            measurement.setActingUser(request.actingUser());
+            measurement.setSource(request.source());
             Measurement saved = observationResourceAccess.save(measurement);
             return request.withSavedObservationId(saved.getId());
         }
@@ -75,6 +78,9 @@ public class BaseObservationProcessor implements ObservationProcessor {
                 request.recordingTime(),
                 request.applicabilityTime() != null ? request.applicabilityTime() : request.recordingTime()
         );
+        categoryObservation.setAnomalyFlag(request.anomaly());
+        categoryObservation.setActingUser(request.actingUser());
+        categoryObservation.setSource(request.source());
         CategoryObservation saved = observationResourceAccess.save(categoryObservation);
         return request.withSavedObservationId(saved.getId());
     }

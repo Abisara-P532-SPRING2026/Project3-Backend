@@ -37,14 +37,26 @@ public class DiagnosisController {
     @PostMapping("/{id}/evaluate")
     public List<InferenceResponse> evaluate(@PathVariable Long id) {
         patientManager.getPatient(id);
-        return diagnosisEngine.infer(
+        return diagnosisEngine.inferWithEvidence(
                 associativeFunctionResourceAccess.findByActiveTrue(),
                 observationResourceAccess.findByPatientIdOrderByRecordingTimeDescIdDesc(id)
         ).stream()
-                .map(phenomenon -> new InferenceResponse(
-                        phenomenon.getId(),
-                        phenomenon.getName(),
-                        phenomenon.getPhenomenonType().getName()
+                .map(decision -> new InferenceResponse(
+                        decision.inferredPhenomenon().getId(),
+                        decision.inferredPhenomenon().getName(),
+                        decision.inferredPhenomenon().getPhenomenonType().getName(),
+                        decision.strategyType().name(),
+                        decision.evidence().stream()
+                                .map(observation -> {
+                                    var category = (com.oosd.tracker.domain.model.CategoryObservation) observation;
+                                    return new com.oosd.tracker.dto.InferenceEvidenceResponse(
+                                            observation.getId(),
+                                            category.getPhenomenon().getName(),
+                                            category.getPresence().name(),
+                                            observation.getSource().name()
+                                    );
+                                })
+                                .toList()
                 ))
                 .toList();
     }

@@ -68,7 +68,10 @@ public class ObservationController {
                     measurement.getApplicabilityTime(),
                     measurement.getProtocol() != null ? measurement.getProtocol().getName() : null,
                     measurement.getStatus(),
-                    measurement.getRejectionReason()
+                    measurement.getRejectionReason(),
+                    measurement.getSource(),
+                    measurement.getAnomalyFlag(),
+                    measurement.getActingUser()
             );
         }
 
@@ -85,7 +88,10 @@ public class ObservationController {
                 categoryObservation.getApplicabilityTime(),
                 categoryObservation.getProtocol() != null ? categoryObservation.getProtocol().getName() : null,
                 categoryObservation.getStatus(),
-                categoryObservation.getRejectionReason()
+                categoryObservation.getRejectionReason(),
+                categoryObservation.getSource(),
+                categoryObservation.getAnomalyFlag(),
+                categoryObservation.getActingUser()
         );
     }
 }

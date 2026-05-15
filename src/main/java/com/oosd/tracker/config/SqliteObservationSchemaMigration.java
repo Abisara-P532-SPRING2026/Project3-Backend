@@ -41,7 +41,9 @@ public class SqliteObservationSchemaMigration implements ApplicationRunner {
             }
             boolean needsNullableFix = needsSubclassColumnNullableFix(connection);
             boolean missingSourceColumn = !columnExists(connection, "observation", "source");
-            if (!needsNullableFix && !missingSourceColumn) {
+            boolean missingAnomalyColumn = !columnExists(connection, "observation", "anomaly_flag");
+            boolean missingActingUserColumn = !columnExists(connection, "observation", "acting_user");
+            if (!needsNullableFix && !missingSourceColumn && !missingAnomalyColumn && !missingActingUserColumn) {
                 return;
             }
             LOGGER.warn(
@@ -115,6 +117,8 @@ public class SqliteObservationSchemaMigration implements ApplicationRunner {
                       recording_time timestamp not null,
                       rejection_reason clob,
                       source varchar(255) not null,
+                      anomaly_flag boolean,
+                      acting_user varchar(255),
                       status varchar(255) not null,
                       presence varchar(255),
                       amount numeric(12,4),
@@ -130,10 +134,10 @@ public class SqliteObservationSchemaMigration implements ApplicationRunner {
             statement.executeUpdate(
                     """
                     INSERT INTO observation__st_migrate (
-                      observation_type, id, applicability_time, recording_time, rejection_reason, source, status,
+                      observation_type, id, applicability_time, recording_time, rejection_reason, source, anomaly_flag, acting_user, status,
                       presence, amount, unit, patient_id, protocol_id, phenomenon_id, measurement_phenomenon_type_id
                     )
-                    SELECT observation_type, id, applicability_time, recording_time, rejection_reason, 'MANUAL', status,
+                    SELECT observation_type, id, applicability_time, recording_time, rejection_reason, 'MANUAL', null, null, status,
                       presence, amount, unit, patient_id, protocol_id, phenomenon_id, measurement_phenomenon_type_id
                     FROM observation
                     """

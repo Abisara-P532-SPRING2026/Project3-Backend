@@ -34,7 +34,6 @@ public class ObservationFactory {
             LocalDateTime applicabilityTime
     ) {
         observationValidationEngine.requireQuantitativeType(phenomenonType);
-        validateUnit(phenomenonType, unit);
 
         Measurement measurement = new Measurement();
         measurement.setPatient(patient);
@@ -70,7 +69,4 @@ public class ObservationFactory {
         return categoryObservation;
     }
 
-    private void validateUnit(PhenomenonType phenomenonType, String unit) {
-        observationValidationEngine.validateUnit(phenomenonType, unit);
-    }
 }
